@@ -47,7 +47,7 @@ export default function Home() {
                 [ EXPLORE MARKETS ]
               </Link>
               <Link 
-                href="https://www.oklink.com/xlayer-testnet/address/0x1031AFdde99E5b7782720DfD298f667F0252C9fB" 
+                href="https://www.oklink.com/xlayer-test/address/0x1031AFdde99E5b7782720DfD298f667F0252C9fB" 
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-secondary text-lg font-mono tracking-wider"
