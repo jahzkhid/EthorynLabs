@@ -77,9 +77,15 @@ export function MarketCard({ market, currentPrice, onBetPlaced }) {
   useEffect(() => {
     const fetchAiSignal = async () => {
       try {
-        const response = await fetch(`/api/route?asset=${market.asset}&price=${currentPrice}`)
+        console.log(`Fetching AI signal for ${market.asset} at price ${currentPrice}`)
+        const response = await fetch(`/api/ai-signal?asset=${market.asset}&price=${currentPrice}`)
+        console.log('Response status:', response.status)
         const data = await response.json()
-        setAiSignal(data)
+        console.log('AI signal data:', data)
+        setAiSignal({
+          confidence: data.confidence,
+          sentiment: data.signal
+        })
       } catch (error) {
         console.error('Error fetching AI signal:', error)
         // Fallback to generated signal
@@ -184,14 +190,10 @@ export function MarketCard({ market, currentPrice, onBetPlaced }) {
         }`}>
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent"></div>
           <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
-          <div className="flex items-center justify-between relative z-10">
-            <span className="tracking-wider">[ AI SIGNAL ]</span>
-            <span className="font-bold tracking-wider">
-              {aiSignal.confidence}% {aiSignal.sentiment}
+          <div className="flex items-center justify-center relative z-10">
+            <span className="tracking-wider font-bold">
+              [ AI SIGNAL: {aiSignal.confidence}% {aiSignal.sentiment} ]
             </span>
-          </div>
-          <div className="text-xs opacity-70 mt-1 relative z-10">
-            CONFIDENCE SCORE
           </div>
         </div>
       )}
