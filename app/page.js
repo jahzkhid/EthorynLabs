@@ -1,10 +1,47 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Navigation } from '../components/Navigation'
 
 export default function Home() {
+  const [prices, setPrices] = useState({
+    GOLD: 2350.00,
+    OIL: 78.50,
+    BTC: 65000.00,
+    ETH: 3500.00
+  })
+  const [isLive, setIsLive] = useState(false)
+
+  // Fetch real-time prices
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        const response = await fetch('/api/prices')
+        const data = await response.json()
+        setPrices({
+          GOLD: data.GOLD || 2350,
+          OIL: data.OIL || 78.50,
+          BTC: data.BTC || 65000,
+          ETH: data.ETH || 3500
+        })
+        setIsLive(true)
+      } catch (error) {
+        console.error('Error fetching prices:', error)
+        setIsLive(false)
+      }
+    }
+
+    // Initial fetch
+    fetchPrices()
+    
+    // Update every 30 seconds
+    const interval = setInterval(fetchPrices, 30000)
+    
+    return () => clearInterval(interval)
+  }, [])
+
   return (
     <main className="min-h-screen relative z-10">
       <Navigation />
@@ -54,6 +91,31 @@ export default function Home() {
               >
                 [ VIEW CONTRACT ]
               </Link>
+            </div>
+          </div>
+          
+          {/* Live Price Ticker */}
+          <div className="mt-12">
+            <div className="text-center mb-4">
+              <span className="text-sm text-textSecondary font-mono tracking-wider">
+                [ LIVE MARKET DATA ]
+              </span>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {['GOLD', 'OIL', 'BTC', 'ETH'].map(asset => (
+                <div key={asset} className="card text-center relative overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent"></div>
+                  <div className="font-bold text-lg font-mono tracking-wider text-gradient relative z-10 flex items-center justify-center gap-2">
+                    ${prices[asset].toLocaleString(undefined, {maximumFractionDigits: 2})}
+                    {isLive && (
+                      <span className="text-xs bg-success/20 text-success px-2 py-0.5 rounded animate-pulse font-bold">
+                        LIVE
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-textSecondary text-sm font-mono tracking-wider relative z-10">{asset}</div>
+                </div>
+              ))}
             </div>
           </div>
           

@@ -65,7 +65,7 @@ const ASSET_COLORS = {
   ETH: 'from-primary to-secondary'
 }
 
-export function MarketCard({ market, currentPrice, onBetPlaced }) {
+export function MarketCard({ market, currentPrice, onBetPlaced, isLive = true }) {
   const { address, isConnected } = useAccount()
   const { writeContract, isPending } = useWriteContract()
   const [betAmount, setBetAmount] = useState('0.1')
@@ -170,7 +170,7 @@ export function MarketCard({ market, currentPrice, onBetPlaced }) {
         </div>
         <div className="text-right">
           <div className="text-2xl font-bold text-success font-mono">
-            ${currentPrice.toLocaleString()}
+            ${currentPrice.toLocaleString(undefined, {maximumFractionDigits: 2})}
           </div>
           <div className="text-textSecondary text-sm font-mono">CURRENT PRICE</div>
         </div>

@@ -14,7 +14,40 @@ export default function MarketsPage() {
     BTC: 65000.00,
     ETH: 3500.00
   })
+  const [isLive, setIsLive] = useState(false)
+  const [lastUpdate, setLastUpdate] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  
+  // Fetch real-time prices
+  useEffect(() => {
+    const fetchPrices = async () => {
+      try {
+        console.log('Fetching prices...')
+        const response = await fetch('/api/prices')
+        const data = await response.json()
+        console.log('Price data received:', data)
+        setPrices({
+          GOLD: data.GOLD || 2350,
+          OIL: data.OIL || 78.50,
+          BTC: data.BTC || 65000,
+          ETH: data.ETH || 3500
+        })
+        setIsLive(true)
+        setLastUpdate(new Date(data.timestamp))
+      } catch (error) {
+        console.error('Error fetching prices:', error)
+        setIsLive(false)
+      }
+    }
+
+    // Initial fetch
+    fetchPrices()
+    
+    // Update every 30 seconds
+    const interval = setInterval(fetchPrices, 30000)
+    
+    return () => clearInterval(interval)
+  }, [])
   
   // Initialize markets directly
   const now = Math.floor(Date.now() / 1000)
@@ -85,13 +118,24 @@ export default function MarketsPage() {
             {ASSET_NAMES.map(asset => (
               <div key={asset} className="card text-center relative overflow-hidden">
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent"></div>
-                <div className="font-bold text-lg font-mono tracking-wider text-gradient relative z-10">
-                  {formatPrice(prices[asset] || 0, asset)}
+                <div className="font-bold text-lg font-mono tracking-wider text-gradient relative z-10 flex items-center justify-center gap-2">
+                  ${prices[asset].toLocaleString(undefined, {maximumFractionDigits: 2})}
+                  {isLive && (
+                    <span className="text-xs bg-success/20 text-success px-2 py-0.5 rounded animate-pulse font-bold">
+                      LIVE
+                    </span>
+                  )}
                 </div>
                 <div className="text-textSecondary text-sm font-mono tracking-wider relative z-10">{asset}</div>
               </div>
             ))}
           </div>
+          
+          {lastUpdate && (
+            <div className="text-center mb-6 text-textSecondary text-sm font-mono">
+              Last updated: {lastUpdate.toLocaleTimeString()}
+            </div>
+          )}
 
           {/* Markets Grid */}
           {markets.length === 0 ? (
